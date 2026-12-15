@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+
+# Node
+node_modules/
+build/
+
+# Secrets / local config
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
