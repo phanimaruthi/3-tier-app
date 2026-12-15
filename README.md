@@ -1,79 +1,83 @@
-# DevOps Learning Platform with React, Flask, and PostgreSQL
+# DevOps Learning Platform
 
-This project demonstrates a 3-tier application architecture using React for the frontend, Flask for the backend, and PostgreSQL as the database.
+A 3-tier quiz application for practising DevOps topics (Docker, Kubernetes, Jenkins, Linux, AWS).
+After each quiz you get a score and a review of every question you got wrong.
 
-## Project Overview
+| Tier | Technology | Folder |
+|------|------------|--------|
+| Frontend | React, Tailwind CSS (served by nginx in production) | `frontend/` |
+| Backend | Flask, SQLAlchemy, gunicorn | `backend/` |
+| Database | PostgreSQL (SQLite for quick local runs) | – |
 
-- **Frontend**: Built with [React](https://reactjs.org/), a JavaScript library for building user interfaces.
-- **Backend**: Powered by [Flask](https://flask.palletsprojects.com/), a lightweight WSGI web application framework.
-- **Database**: Uses [PostgreSQL](https://www.postgresql.org/), a powerful, open-source object-relational database system.
+## Features
+- 5 topics with ~370 questions, loaded from CSV files in `backend/questions-answers/`
+- One question at a time, with a progress bar and question navigator
+- Results page with score and a **mistakes review** (your answer vs the correct answer)
+- Question manager page to add questions or bulk-upload a CSV
 
-## Prerequisites
-
-Ensure the following tools are installed on your system before proceeding:
-
-- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
-- Basic understanding of containerized applications
-
----
-
-## Getting Started
-
-### 1. Build and Start the Containers
-
-Run the following command to build and start the application containers:
-
-```bash
-docker-compose up --build
+## Project structure
+```
+backend/
+  app/            Flask app (models, routes)
+  questions-answers/   CSV question banks
+  init_db.py      creates tables and loads questions (safe to re-run)
+  run.py          app entry point
+  Dockerfile
+frontend/
+  src/            React components (Home, Quiz, QuestionManager, Navbar)
+  nginx.conf      serves the build and proxies /api to the backend
 ```
 
-This will build the Docker images and start the containers for the frontend, backend, and database.
+## Run locally
 
----
+Requirements: Python 3.11+, Node 20+.
 
-### 2. Initialize the Database (First-Time Setup Only)
+### Backend
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-In a new terminal, initialize the database by running the following commands:
-
-```bash
-docker-compose exec backend flask db upgrade
+# quick start with SQLite (no database server needed)
+$env:DATABASE_URL = "sqlite:///local.db"
+python init_db.py
+python run.py
 ```
+The API runs on http://localhost:8000. Check http://localhost:8000/api/topics.
 
-This applies the database migrations.
+To use PostgreSQL instead, set
+`DATABASE_URL=postgresql://<user>:<password>@localhost:5432/devops_learning`.
 
-Next, seed the database with initial data:
-
-```bash
-docker-compose exec backend python seed_data.py
+### Frontend
+```powershell
+cd frontend
+npm install
+npm start
 ```
+The app opens on http://localhost:3000 and calls the API at `http://localhost:8000/api`
+(override with `REACT_APP_API_URL`, which is read at build time).
 
----
+## API
 
-### 3. Stop the Application
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/topics` | List topics |
+| GET | `/api/quiz/<topic>` | Up to 15 random questions (answers are not included) |
+| POST | `/api/quiz/submit` | Score a quiz and return a per-question review |
+| GET/POST | `/api/quiz/questions` | List or add questions |
+| POST | `/api/quiz/questions/bulk` | Bulk-add questions |
 
-To stop the application and remove the containers, run:
+## Configuration
 
-```bash
-docker-compose down
-```
+| Variable | Used by | Default |
+|----------|---------|---------|
+| `DATABASE_URL` | backend | `postgresql://postgres:postgres@db:5432/devops_learning` |
+| `SECRET_KEY` | backend | `dev-secret-key` (change in production) |
+| `ALLOWED_ORIGINS` | backend | all origins (comma-separated list to restrict) |
+| `REACT_APP_API_URL` | frontend (build time) | `http://localhost:8000/api` |
 
----
-
-### 4. Restart the Application
-
-To restart the application, first stop it (if running) and then start it again:
-
-```bash
-docker-compose down
-docker-compose up --build
-```
-
----
-
-## Additional Resources
-
-- **AWS Route 53 Policy**: Refer to the `route53-policy.json` file for DNS configuration details.
-
----
-
-Feel free to explore and modify the project to suit your learning needs. Happy coding!
+## Adding questions
+Add rows to a CSV in `backend/questions-answers/`
+(`topic_slug,question_text,option1,option2,option3,option4,correct_answer`, where
+`correct_answer` is 0–3), then run `python init_db.py` again. Existing questions are skipped.
