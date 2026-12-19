@@ -9,6 +9,19 @@ module "eks" {
   # lets you run kubectl as the user who ran terraform
   enable_cluster_creator_admin_permissions = true
 
+  # lets the GitHub Actions deploy role run kubectl in the default namespace
+  access_entries = {
+    github_deploy = {
+      principal_arn = var.deploy_role_arn
+      policy_associations = {
+        edit = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"
+          access_scope = { type = "namespace", namespaces = ["default"] }
+        }
+      }
+    }
+  }
+
   # lets the database get a disk (PersistentVolumeClaim)
   cluster_addons = {
     aws-ebs-csi-driver = {}

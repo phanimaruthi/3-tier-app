@@ -24,3 +24,7 @@ variable "node_desired_size" {
   type        = number
   default     = 1
 }
+variable "deploy_role_arn" {
+  description = "IAM role (GitHub Actions) allowed to deploy into the default namespace"
+  type        = string
+}

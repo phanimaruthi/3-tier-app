@@ -27,3 +27,14 @@ variable "node_desired_size" {
   type        = number
   default     = 1
 }
+variable "github_repo" {
+  description = "GitHub repository (owner/name) allowed to deploy via OIDC"
+  type        = string
+  default     = "phanimaruthi/3-tier-app"
+}
+
+variable "create_github_oidc_provider" {
+  description = "Set to false if the AWS account already has the GitHub OIDC provider"
+  type        = bool
+  default     = true
+}

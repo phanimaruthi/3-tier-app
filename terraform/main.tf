@@ -14,4 +14,22 @@ module "eks" {
   subnet_ids         = module.vpc.private_subnet_ids
   node_instance_type = var.node_instance_type
   node_desired_size  = var.node_desired_size
+  deploy_role_arn    = module.github_oidc.role_arn
+}
+
+module "github_oidc" {
+  source = "./modules/github-oidc"
+
+  role_name            = "${var.cluster_name}-github-deploy"
+  github_repo          = var.github_repo
+  cluster_name         = var.cluster_name
+  region               = var.region
+  create_oidc_provider = var.create_github_oidc_provider
+}
+
+# Gives the deploy workflow the role to assume, so nothing is copied by hand
+resource "github_actions_secret" "aws_role_arn" {
+  repository  = split("/", var.github_repo)[1]
+  secret_name = "AWS_ROLE_ARN"
+  value       = module.github_oidc.role_arn
 }
