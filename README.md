@@ -63,7 +63,7 @@ The app opens on http://localhost:3000 and calls the API at `http://localhost:80
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/topics` | List topics |
-| GET | `/api/quiz/<topic>` | Up to 15 random questions (answers are not included) |
+| GET | `/api/quiz/<topic>` | Up to 10 random questions (answers are not included) |
 | POST | `/api/quiz/submit` | Score a quiz and return a per-question review |
 | GET/POST | `/api/quiz/questions` | List or add questions |
 | POST | `/api/quiz/questions/bulk` | Bulk-add questions |
@@ -81,3 +81,44 @@ The app opens on http://localhost:3000 and calls the API at `http://localhost:80
 Add rows to a CSV in `backend/questions-answers/`
 (`topic_slug,question_text,option1,option2,option3,option4,correct_answer`, where
 `correct_answer` is 0–3), then run `python init_db.py` again. Existing questions are skipped.
+
+## Deployment on AWS (EKS)
+
+![Architecture](docs/architecture.png)
+
+The app runs on Amazon EKS. Infrastructure is created with Terraform, images are built and
+published by GitHub Actions, and a manual workflow deploys the Kubernetes manifests.
+
+| Part | Where | What it does |
+|------|-------|--------------|
+| Terraform | `terraform/` | VPC (2 public + 2 private subnets, one NAT gateway), EKS cluster with a managed node group and the EBS CSI driver, and an IAM role GitHub Actions can assume |
+| Kubernetes manifests | `k8s/` | Deployments and Services for the frontend, backend and Postgres, plus a 1 Gi volume claim for the database |
+| CI | `.github/workflows/ci.yaml` | Builds both images on every pull request and push; on a push to `main` it publishes them to Docker Hub |
+| CD | `.github/workflows/deploy.yaml` | Manual run: logs in to AWS with OIDC (no stored AWS keys), applies `k8s/`, restarts the app pods to pull the latest images and waits for the rollout |
+
+### Create the infrastructure
+```powershell
+cd terraform
+$env:GITHUB_TOKEN = "<token that can write Actions secrets on this repo>"
+terraform init
+terraform plan
+terraform apply
+```
+Terraform also stores the deploy role's ARN in the repository secret `AWS_ROLE_ARN`.
+The repository also needs the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+
+### Deploy the app
+1. Let the **CI** workflow finish on `main` so the images are on Docker Hub.
+2. In the GitHub **Actions** tab, run **Deploy** on the `main` branch.
+3. The last step prints the frontend load balancer address; open it with `http://`.
+
+### Clean up (the cluster bills by the hour)
+```bash
+kubectl delete -f k8s/     # removes the load balancer first
+terraform destroy          # in the terraform/ folder
+```
+
+### Notes
+- The nodes use `c7i-flex.large` because the AWS account is on the Free plan, which rejects other types such as `t3.medium`.
+- The cluster's API endpoint is public so GitHub-hosted runners can reach it; access still requires IAM credentials and an EKS access entry.
+- The database runs as a single pod on an EBS volume. This is fine for a learning project; use a managed database such as RDS for anything real.
