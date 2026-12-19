@@ -1,0 +1,39 @@
+name: Deploy
+
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write  
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  CLUSTER_NAME: devops-quiz
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Connect kubectl to the cluster
+        run: aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
+
+      - name: Apply manifests
+        run: kubectl apply -f k8s/
+
+      - name: Wait for rollouts
+        run: |
+          kubectl rollout status deployment/database-deployment --timeout=180s
+          kubectl rollout status deployment/backend-deployment --timeout=180s
+          kubectl rollout status deployment/frontend --timeout=180s
+
+      - name: Show service address
+        run: kubectl get svc frontend
