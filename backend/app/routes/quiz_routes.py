@@ -4,7 +4,7 @@ from app.models import db
 from . import quiz_bp
 import random
 
-MAX_QUIZ_QUESTIONS = 15
+MAX_QUIZ_QUESTIONS = 10
 
 @quiz_bp.route('/<topic_slug>', methods=['GET'])
 def get_quiz(topic_slug):
