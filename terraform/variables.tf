@@ -30,7 +30,7 @@ variable "node_desired_size" {
 variable "github_repo" {
   description = "GitHub repository (owner/name) allowed to deploy via OIDC"
   type        = string
-  default     = "phanimaruthi/3-tier-app"
+  default     = "phanimaruthi/devops-quiz-platform"
 }
 
 variable "create_github_oidc_provider" {

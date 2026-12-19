@@ -1,4 +1,4 @@
-# DevOps Learning Platform
+# DevOps Quiz Platform
 
 A 3-tier quiz application for practising DevOps topics (Docker, Kubernetes, Jenkins, Linux, AWS).
 After each quiz you get a score and a review of every question you got wrong.
