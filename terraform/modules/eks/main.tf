@@ -6,6 +6,10 @@ module "eks" {
   vpc_id       = var.vpc_id
   subnet_ids   = var.subnet_ids
 
+  # The module's default is a private-only API endpoint, which GitHub-hosted runners
+  # cannot reach. Public access is still protected by IAM + the access entries below.
+  cluster_endpoint_public_access = true
+
   # lets you run kubectl as the user who ran terraform
   enable_cluster_creator_admin_permissions = true
 
