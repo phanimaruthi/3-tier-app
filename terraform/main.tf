@@ -22,6 +22,8 @@ module "github_oidc" {
 
   role_name            = "${var.cluster_name}-github-deploy"
   github_repo          = var.github_repo
+  github_owner_id      = var.github_owner_id
+  github_repo_id       = var.github_repo_id
   cluster_name         = var.cluster_name
   region               = var.region
   create_oidc_provider = var.create_github_oidc_provider

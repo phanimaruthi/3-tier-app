@@ -38,3 +38,15 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "github_owner_id" {
+  description = "Numeric GitHub account ID of the repo owner"
+  type        = string
+  default     = "169228284"
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID"
+  type        = string
+  default     = "1497315171"
+}

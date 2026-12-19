@@ -29,3 +29,13 @@ variable "create_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "github_owner_id" {
+  description = "Numeric GitHub account ID of the repo owner (GitHub now puts it in the OIDC subject)"
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID (GitHub now puts it in the OIDC subject)"
+  type        = string
+}
