@@ -3,6 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
 spec:
+  # The cluster has no default StorageClass, so name one explicitly (gp2 is served by the EBS CSI driver)
+  storageClassName: gp2
   accessModes:
     - ReadWriteOnce
   resources:
