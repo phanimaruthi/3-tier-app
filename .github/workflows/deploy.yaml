@@ -29,6 +29,11 @@ jobs:
       - name: Apply manifests
         run: kubectl apply -f k8s/
 
+      # The manifests use the :latest tag, so applying unchanged YAML does not restart
+      # anything. Restarting makes the pods pull the newest images from Docker Hub.
+      - name: Restart app pods to pull the latest images
+        run: kubectl rollout restart deployment/backend-deployment deployment/frontend
+
       - name: Wait for rollouts
         run: |
           kubectl rollout status deployment/database-deployment --timeout=180s
